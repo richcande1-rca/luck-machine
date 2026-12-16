@@ -1,6 +1,6 @@
 # LUCK MACHINE — Model 5D-20
 
-A retro-industrial browser dice game styled as a fictional Soviet-era long-range command console. **Version 1.13.3 — Major Secondary Controls.**
+A retro-industrial browser dice game styled as a fictional Soviet-era long-range command console. **Version 1.14.0 — Odds Board.**
 
 ## Play
 
@@ -10,7 +10,7 @@ Or download `index.html`, `audio.js`, `hardware.css`, `field.css`, `telemetry.cs
 
 ## Rules
 
-- Two selectable modes: **CLASSIC** (highest score wins) and **BACKWARDS** (lowest score wins). Both use five illuminated dice with individual HOLD controls and a **KEEP IT!** button.
+- Three selectable modes: **CLASSIC** (highest score wins), **BACKWARDS** (lowest score wins) and **ODDS BOARD** (Classic scoring plus wagering; unranked for now). The mode button cycles Classic → Backwards → Odds Board. Both use five illuminated dice with individual HOLD controls and a **KEEP IT!** button.
 - Three rolls per turn, **12 turns per game**.
 - Score poker-style dice combinations. Repeatedly banking any category earns escalating payouts: first 1×, second 3×, third 5×, fourth 7×, etc. A large straight pays **1,500 points** before repeat multipliers.
 - Bank all eight original scoring categories for an immediate **100,000-point collection bonus**, then bank **NO COMBINATION** too for another **50,000** on completing all nine. Failed calls cannot collect NO COMBINATION.
@@ -18,6 +18,14 @@ Or download `index.html`, `audio.js`, `hardware.css`, `field.css`, `telemetry.cs
 - **Classic WORLD TOP 10** still uses `face-v3-12`; **Backwards WORLD BOTTOM 10** uses a separate `face-v3-12-backwards` ruleset ranked from lowest score to highest. Zero is a valid Backwards result. Historic classic records are preserved. To enable the Backwards online board, publish updated `worker/src/index.js` in Cloudflare; no D1 migration or score reset is necessary.
 
 Keyboard: **Space / Enter** = roll, **1–5** = toggle corresponding die, **K** = auto-hold matches, **B** = bank/end turn/resolve, **C** = call, **M** = mulligan (confirmation).
+
+## Odds Board Mode (v1.14.0)
+
+- New third mode (`index.html?mode=odds`). Classic scoring, repeat multipliers and collection bonuses; highest score wins.
+- After your second launch, **WAGER** (replaces CALL IT!; keys **W** or **C**) opens the Odds Board: the exact chance of each of the nine hands on your final launch, for the dice you are holding, computed live by enumerating every outcome of the unheld dice with the same hand classifier used for scoring.
+- Stake **10%, 25% or 50%** of your banked score (minimum 100, maximum half). A win returns stake ÷ chance (fair odds, rounded down to whole points; within 1% of perfectly fair at the minimum stake). A loss forfeits the stake.
+- One wager per turn. Holds lock once you wager, and you must make the final launch before banking. The mulligan is unavailable while a wager is pending and cannot undo a settled one.
+- **Unranked:** Odds Board scores are never posted to the Classic or Backwards world boards. No Cloudflare Worker changes. Classic and Backwards gameplay are unchanged.
 
 ## Full-Size Mode and Mulligan Controls (v1.13.3)
 
