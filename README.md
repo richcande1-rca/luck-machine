@@ -1,6 +1,6 @@
 # LUCK MACHINE — Model 5D-20
 
-A retro-industrial browser dice game styled as a fictional Soviet-era long-range command console. **Version 1.14.0 — Odds Board.**
+A retro-industrial browser dice game styled as a fictional Soviet-era long-range command console. **Version 1.14.1 — Odds Board, all in.**
 
 ## Play
 
@@ -23,7 +23,7 @@ Keyboard: **Space / Enter** = roll, **1–5** = toggle corresponding die, **K** 
 
 - New third mode (`index.html?mode=odds`). Classic scoring, repeat multipliers and collection bonuses; highest score wins.
 - After your second launch, **WAGER** (replaces CALL IT!; keys **W** or **C**) opens the Odds Board: the exact chance of each of the nine hands on your final launch, for the dice you are holding, computed live by enumerating every outcome of the unheld dice with the same hand classifier used for scoring.
-- Stake **10%, 25% or 50%** of your banked score (minimum 100, maximum half). A win returns stake ÷ chance (fair odds, rounded down to whole points; within 1% of perfectly fair at the minimum stake). A loss forfeits the stake.
+- Stake **10%, 25%, 50% or ALL IN** of your banked score (minimum 100; v1.14.1 raised the cap from half to everything). The stake is taken when you wager; a win pays back stake ÷ chance, stake included, so net profit is stake × (1/chance − 1): fair odds, rounded down to whole points, within 1% of perfectly fair at the minimum stake. A loss keeps nothing.
 - One wager per turn. Holds lock once you wager, and you must make the final launch before banking. The mulligan is unavailable while a wager is pending and cannot undo a settled one.
 - **Unranked:** Odds Board scores are never posted to the Classic or Backwards world boards. No Cloudflare Worker changes. Classic and Backwards gameplay are unchanged.
 
