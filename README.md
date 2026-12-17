@@ -1,6 +1,6 @@
 # LUCK MACHINE — Model 5D-20
 
-A retro-industrial browser dice game styled as a fictional Soviet-era long-range command console. **Version 1.14.1 — Odds Board, all in.**
+A retro-industrial browser dice game styled as a fictional Soviet-era long-range command console. **Version 1.14.2 — Mode picker.**
 
 ## Play
 
@@ -10,7 +10,7 @@ Or download `index.html`, `audio.js`, `hardware.css`, `field.css`, `telemetry.cs
 
 ## Rules
 
-- Three selectable modes: **CLASSIC** (highest score wins), **BACKWARDS** (lowest score wins) and **ODDS BOARD** (Classic scoring plus wagering; unranked for now). The mode button cycles Classic → Backwards → Odds Board. Both use five illuminated dice with individual HOLD controls and a **KEEP IT!** button.
+- Three selectable modes: **CLASSIC** (highest score wins), **BACKWARDS** (lowest score wins) and **ODDS BOARD** (Classic scoring plus wagering; unranked for now). The **MODE** button shows the current mode and opens a picker listing all three (also in the phone menu). Both use five illuminated dice with individual HOLD controls and a **KEEP IT!** button.
 - Three rolls per turn, **12 turns per game**.
 - Score poker-style dice combinations. Repeatedly banking any category earns escalating payouts: first 1×, second 3×, third 5×, fourth 7×, etc. A large straight pays **1,500 points** before repeat multipliers.
 - Bank all eight original scoring categories for an immediate **100,000-point collection bonus**, then bank **NO COMBINATION** too for another **50,000** on completing all nine. Failed calls cannot collect NO COMBINATION.

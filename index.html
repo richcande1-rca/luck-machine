@@ -646,7 +646,7 @@ body[data-mode="backwards"] #callBtn{opacity:.5}
         <button class="metalbutton bank" id="bankBtn" disabled>BANK</button>
         <button class="metalbutton call" id="callBtn" disabled>CALL IT!</button>
       </div>
-      <div class="mulligan-action"><button id="modeBtn" class="metalbutton" type="button" title="Switch game mode and start a new session">PLAY BACKWARDS</button><button id="mulliganBtn" class="metalbutton" type="button" disabled title="Replay the current turn once, even after a failed CALL IT!">MULLIGAN · 1 AVAILABLE</button></div>
+      <div class="mulligan-action"><button id="modeBtn" class="metalbutton" type="button" title="Choose the game mode">MODE: CLASSIC</button><button id="mulliganBtn" class="metalbutton" type="button" disabled title="Replay the current turn once, even after a failed CALL IT!">MULLIGAN · 1 AVAILABLE</button></div>
       <div class="rollnote" id="hint">SPACE LAUNCH · K KEEP · B BANK · C CALL</div>
     </section>
     <aside class="module sideinfo" aria-label="Instrument readouts">
@@ -662,7 +662,7 @@ body[data-mode="backwards"] #callBtn{opacity:.5}
     <div class="footleft"><button class="smallbutton" id="newBtn">NEW SESSION</button><button class="smallbutton" id="scoresBtn">TOP 10</button><button class="smallbutton mobile-only" id="payoutsMobile">PAYOUTS</button><button class="smallbutton mobile-only" id="moreMobile">MORE</button><button class="smallbutton" id="rulesBtn">MANUAL</button><button class="smallbutton" id="soundBtn" aria-pressed="true">SOUND: ON</button><button class="smallbutton" id="soundTestBtn" title="Play audio test and show playback status" aria-label="Test sound and diagnose audio">AUDIO TEST</button></div>
     <div class="footright"><span class="alertbar"><b>ПРИКАЗ №07:</b> РИСК — ДЕЛО ОПЕРАТОРА</span></div>
   </div>
-  <div class="build-plate" aria-label="Current game build"><span class="build-series">5Д–20 · СЕРИЯ 1984</span><strong>BUILD 1.14.1</strong></div>
+  <div class="build-plate" aria-label="Current game build"><span class="build-series">5Д–20 · СЕРИЯ 1984</span><strong>BUILD 1.14.2</strong></div>
 </main></div>
 <div class="shade" id="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><span class="overline" id="dialogOverline">MINISTRY BULLETIN</span><h2 id="dialogTitle"></h2><div id="dialogContent"></div><div class="dialogfoot" id="dialogFoot"></div></section></div>
 <script src="./audio.js?v=1.11.6"></script>
@@ -760,7 +760,7 @@ function renderDice(){
 }
 function update(){
  document.body.dataset.mode=MODE;
- $('modeBtn').textContent=isBackwards()?'PLAY ODDS BOARD':isOdds()?'PLAY CLASSIC':'PLAY BACKWARDS';
+ $('modeBtn').textContent='MODE: '+modeName();
  $('scoresBtn').textContent=isBackwards()?'BOTTOM 10':isOdds()?'UNRANKED':'TOP 10';
  $('hint').textContent=isBackwards()?'LOWEST SCORE WINS · SPACE LAUNCH · B BANK · M MULLIGAN':isOdds()?'SPACE LAUNCH · K KEEP · B BANK · W WAGER':'SPACE LAUNCH · K KEEP · B BANK · C CALL';
  renderDice();const hand=state.rolls?bestHand(state.dice):['none','AWAITING INPUT',0];$('turn').textContent=String(state.turn).padStart(2,'0')+' / '+TURNS_PER_GAME;$('total').textContent=fmt(state.total).padStart(6,'0');$('left').textContent=String(Math.max(0,3-state.rolls)).padStart(2,'0');const world=window.LMWorldBoard;const snapshot=world?.forMode(MODE);
@@ -904,9 +904,22 @@ function bank(){
  state.turn++;state.rolls=0;state.held=[false,false,false,false,false];state.call=null;state.wager=null;update();
  $('description').textContent=nineBonus?`ALL NINE COLLECTED! +${fmt(nineBonus)} BONUS BANKED. LAUNCH TURN ${state.turn}.`:eightBonus?`ALL EIGHT SCORING HANDS! +${fmt(eightBonus)} BONUS BANKED. LAUNCH TURN ${state.turn}.`:isBackwards()?`BACKWARDS TURN ${state.turn}: +${fmt(points)} POINTS. KEEP THE TOTAL LOW!`:newHand?`NEW HAND COLLECTED (${state.collected.size}/9). +${fmt(points)} POINTS. LAUNCH TURN ${state.turn}.`:points>0&&key!=='none'?`REPEAT ${categories.find(c=>c[0]===key)[1]} (${state.handCounts[key]}× BANKED) · +${fmt(points)} POINTS. LAUNCH TURN ${state.turn}.`:`NO PAYOUT THIS TURN. Press LAUNCH for turn ${state.turn}.`;
 }
-function switchMode(){
+const MODES=[
+ ['normal','CLASSIC','./index.html','Highest score wins. CALL IT! doubles a called hand.'],
+ ['backwards','BACKWARDS','./index.html?mode=backwards','Lowest score wins. Avoid the big hands; no calls.'],
+ ['odds','ODDS BOARD','./index.html?mode=odds','Classic scoring plus one wager per turn at exact odds, up to ALL IN. Unranked.']];
+const modeName=()=>MODES.find(m=>m[0]===MODE)[1];
+function switchMode(url){
  if(state.started&&!state.finished&&(state.rolls>0||state.turn>1)&&!confirm('Switch modes and abandon this session?'))return;
- window.location.href=isBackwards()?'./index.html?mode=odds':isOdds()?'./index.html':'./index.html?mode=backwards';
+ window.location.href=url;
+}
+function showModePicker(){
+ openDialog('РЕЖИМ / MODE','SELECT GAME MODE','<p>Choose a game. Switching starts a new session.</p><div class="choices" id="modeChoices"></div>',[{text:'CLOSE',fn:closeDialog}]);
+ const box=$('modeChoices');
+ MODES.forEach(([key,name,url,desc])=>{const b=document.createElement('button');b.type='button';b.className='choice';
+  b.innerHTML=`<strong>${name}${key===MODE?' · CURRENT':''}</strong><span>${desc}</span>`;
+  if(key===MODE){b.disabled=true}else{b.addEventListener('click',()=>{closeDialog();switchMode(url)})}
+  box.appendChild(b)});
 }
 function newGame(force=false){
  if(!force&&state.started&&!state.finished&&(state.total>0||state.rolls>0||state.turn>1)&&!confirm('Abandon this session and begin again?'))return;
@@ -1013,7 +1026,7 @@ function showPayoutsMobile(){
 function showMoreMobile(){
  openDialog('ПОЛЕВОЙ ПУЛЬТ / SETTINGS','OPERATIONS',
   '<p>Additional console controls. All gameplay remains on the main panel.</p>',
-  [{text:'MANUAL',fn:showRules},{text:state.sound?'SOUND: ON':'SOUND: OFF',fn:()=>{$('soundBtn').click();showMoreMobile()}},
+  [{text:'MODE',fn:showModePicker},{text:'MANUAL',fn:showRules},{text:state.sound?'SOUND: ON':'SOUND: OFF',fn:()=>{$('soundBtn').click();showMoreMobile()}},
    {text:'AUDIO TEST',fn:showAudioCheck},{text:'CLOSE',fn:closeDialog}]);
 }
 function showRules(){openDialog('OPERATOR HANDBOOK','OPERATIONAL PROCEDURE',`${isOdds()?'<p><b>ODDS BOARD:</b> Classic scoring (highest wins), plus one <b>WAGER</b> per turn after your second launch. The board shows the exact chance of each hand on your final launch for the dice you hold. Stake from 100 points up to your entire banked score. The stake is taken when you wager; a win pays back stake ÷ chance, stake included (fair odds, rounded down to whole points); a loss keeps nothing. Holds lock once you wager, and you must make the final launch. The mulligan cannot be used while a wager is pending and cannot undo a settled one. CALL IT! is replaced by WAGER. Scores are unranked for now.</p>':''}<p><b>1.</b> Each game lasts 12 turns. You get up to three launches per turn (LAUNCH first, then RELAUNCH). Tap a die to HOLD or release it before the next roll.</p><p><b>2.</b> KEEP IT! holds all dice in matching groups with one click; it does not consume a roll. BANK after rolling to claim your best combination. Every successfully banked repeat of the same category earns a larger payout.</p><p><b>REPEATS:</b> Every scoring category qualifies. The first bank pays normally; the second pays 3×, third 5×, fourth 7×, and so on. Successful CALL IT! still doubles the hand payout, including its repeat multiplier. Failed calls earn zero and do not advance a repeat count.</p><p><b>COLLECTION:</b> Bank all eight distinct scoring hands for <b>100,000 POINTS</b> immediately. Bank a genuine <b>NO COMBINATION</b> as a ninth category; collecting all nine grants another <b>50,000 POINTS</b>. Each milestone pays only once. A failed CALL IT! cannot collect NO COMBINATION. The paytable marks collected categories.</p><p><b>SCORING:</b> Large straight pays <b>1,500</b> (small straight: 600). Pair: base + 10 × face; two pair: base + 10 × paired faces; three of a kind: base + 20 × face; full house: base + 20 × triple face + 10 × pair face; four of a kind: base + 50 × face; five of a kind: base + 100 × face. The panel shows ranges.</p><p><b>3.</b> CALL IT! after launch one or two to declare a better target. Score DOUBLE its actual payout (including any repeat multiplier) if successful or ZERO if not. The call cannot be canceled except by the one mulligan. Collection bonuses are never doubled.</p><p><b>MULLIGAN:</b> After any launch but before BANK or RESOLVE, use your single mulligan to discard the current turn (even a failed CALL IT!) and replay it with three fresh launches. Banked score and previous hands stay.</p><p><b>4.</b> After 12 turns, qualifying scores may be posted to the worldwide Top 10 (classic) or Bottom 10 (backwards). Earlier formats remain archived in Cloudflare.</p><p><b>KEYS:</b> Space or Enter = LAUNCH / RELAUNCH; 1–5 = hold dice; K = auto-hold matching dice; B = bank/end turn/resolve; C = call; M = mulligan; Esc = close menu.</p><p><b>BACKWARDS MODE:</b> Select PLAY BACKWARDS to start a separate twelve-turn low-score session. BANK the smallest possible combinations, ideally NO COMBINATION for zero points. Only CALL IT! is disabled in Backwards; every payout, repeat multiplier, collection milestone (+100,000 and +50,000), hand checkmark and the mulligan work exactly as in Classic. Those large collection payouts raise your total even when you want the lowest score. A separate world BOTTOM 10 ranks the lowest totals (zero is valid). Switching modes abandons the current session.</p>`,[{text:'ACKNOWLEDGED',fn:closeDialog}])}
@@ -1116,7 +1129,7 @@ async function submitWorldScore(){
  }finally{postingWorldScore=false}
 }
 function buildPaytable(){$('paytable').innerHTML=categories.map(c=>`<tr data-key="${c[0]}"><td>${c[1]}</td><td>${scoreRange(c[0])}</td></tr>`).join('')+'<tr data-key="none"><td>NO COMBINATION</td><td>0</td></tr>'}
-$('rollBtn').addEventListener('click',performRoll);$('keepBtn').addEventListener('click',keepMatchingDice);$('bankBtn').addEventListener('click',bank);$('callBtn').addEventListener('click',()=>isOdds()?showWager():showCall());$('modeBtn').addEventListener('click',switchMode);$('mulliganBtn').addEventListener('click',showMulligan);$('newBtn').addEventListener('click',()=>newGame());$('scoresBtn').addEventListener('click',showScores);$('payoutsMobile').addEventListener('click',showPayoutsMobile);$('moreMobile').addEventListener('click',showMoreMobile);$('rulesBtn').addEventListener('click',showRules);$('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;$('soundBtn').textContent='SOUND: '+(state.sound?'ON':'OFF');$('soundBtn').setAttribute('aria-pressed',String(state.sound));sfx('setEnabled',state.sound)});$('soundTestBtn').addEventListener('click',showAudioCheck);
+$('rollBtn').addEventListener('click',performRoll);$('keepBtn').addEventListener('click',keepMatchingDice);$('bankBtn').addEventListener('click',bank);$('callBtn').addEventListener('click',()=>isOdds()?showWager():showCall());$('modeBtn').addEventListener('click',showModePicker);$('mulliganBtn').addEventListener('click',showMulligan);$('newBtn').addEventListener('click',()=>newGame());$('scoresBtn').addEventListener('click',showScores);$('payoutsMobile').addEventListener('click',showPayoutsMobile);$('moreMobile').addEventListener('click',showMoreMobile);$('rulesBtn').addEventListener('click',showRules);$('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;$('soundBtn').textContent='SOUND: '+(state.sound?'ON':'OFF');$('soundBtn').setAttribute('aria-pressed',String(state.sound));sfx('setEnabled',state.sound)});$('soundTestBtn').addEventListener('click',showAudioCheck);
 $('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeDialog()});
 document.addEventListener('keydown',e=>{if(!$('overlay').hidden){if(e.key==='Escape')closeDialog();return}if(e.target instanceof HTMLElement&&(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.closest('#radioDial')))return;if('12345'.includes(e.key)&&e.key.length===1){toggleHold(Number(e.key)-1);return}if(e.key===' '||e.key==='Enter'){e.preventDefault();performRoll()}else if(e.key.toLowerCase()==='k'){keepMatchingDice()}else if(e.key.toLowerCase()==='b'){bank()}else if(e.key.toLowerCase()==='c'||e.key.toLowerCase()==='w'){isOdds()?showWager():showCall()}else if(e.key.toLowerCase()==='m'){showMulligan()}});
 makeDice();initMobileHandLedger();buildPaytable();update();window.addEventListener('lm-world-board-updated',update);window.LMWorldBoard.refresh(MODE).catch(()=>{});
